@@ -690,27 +690,33 @@ void amerimine_app_setup(bool manage_wifi,
         miner_config_t *embeddedConfig = nvs_config_get();
         bool configChanged = false;
 
-        if (wallet != nullptr && wallet[0] != '\0') {
+        if (wallet != nullptr && wallet[0] != '\0' &&
+            strncmp(embeddedConfig->wallet, wallet, sizeof(embeddedConfig->wallet) - 1) != 0) {
             strncpy(embeddedConfig->wallet, wallet, sizeof(embeddedConfig->wallet) - 1);
             embeddedConfig->wallet[sizeof(embeddedConfig->wallet) - 1] = '\0';
             configChanged = true;
         }
-        if (pool_url != nullptr && pool_url[0] != '\0') {
+        if (pool_url != nullptr && pool_url[0] != '\0' &&
+            strncmp(embeddedConfig->poolUrl, pool_url, sizeof(embeddedConfig->poolUrl) - 1) != 0) {
             strncpy(embeddedConfig->poolUrl, pool_url, sizeof(embeddedConfig->poolUrl) - 1);
             embeddedConfig->poolUrl[sizeof(embeddedConfig->poolUrl) - 1] = '\0';
             configChanged = true;
         }
-        if (pool_port > 0) {
+        if (pool_port > 0 && embeddedConfig->poolPort != pool_port) {
             embeddedConfig->poolPort = pool_port;
             configChanged = true;
         }
-        if (pool_password != nullptr) {
+        if (pool_password != nullptr &&
+            strncmp(embeddedConfig->poolPassword, pool_password,
+                    sizeof(embeddedConfig->poolPassword) - 1) != 0) {
             strncpy(embeddedConfig->poolPassword, pool_password,
                     sizeof(embeddedConfig->poolPassword) - 1);
             embeddedConfig->poolPassword[sizeof(embeddedConfig->poolPassword) - 1] = '\0';
             configChanged = true;
         }
-        if (worker_name != nullptr && worker_name[0] != '\0') {
+        if (worker_name != nullptr && worker_name[0] != '\0' &&
+            strncmp(embeddedConfig->workerName, worker_name,
+                    sizeof(embeddedConfig->workerName) - 1) != 0) {
             strncpy(embeddedConfig->workerName, worker_name,
                     sizeof(embeddedConfig->workerName) - 1);
             embeddedConfig->workerName[sizeof(embeddedConfig->workerName) - 1] = '\0';

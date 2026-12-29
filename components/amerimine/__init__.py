@@ -1,8 +1,6 @@
 import esphome.codegen as cg
 import esphome.config_validation as cv
-from esphome.components.esp32 import add_idf_sdkconfig_option, add_src_cmake, idf_version
-from esphome.components.esp32.const import KEY_ESP32
-from esphome.core import CORE
+from esphome.components.esp32 import add_idf_sdkconfig_option, add_src_cmake
 from esphome.const import CONF_ID
 
 CONF_WALLET = "wallet"
@@ -57,13 +55,11 @@ async def to_code(config):
     # classic ESP32, VSPI maps to SPI2_HOST.
     cg.add_build_flag("-DVSPI_HOST=SPI2_HOST")
 
-    # Arduino-ESP32 3.x filesystem code calls POSIX directory functions such
-    # as rmdir(). ESP-IDF 6 defaults to Picolibc, which does not provide the
-    # complete Newlib directory API used by this Arduino VFS layer. Select
-    # Newlib for this target and keep ESPHome's stack-size bookkeeping in sync.
-    if idf_version() >= cv.Version(6, 0, 0):
-        add_idf_sdkconfig_option("CONFIG_LIBC_NEWLIB", True)
-        CORE.data[KEY_ESP32]["libc_newlib"] = True
+    # Arduino FS uses directory operations through ESP-IDF VFS (notably
+    # rmdir). ESPHome's reduced VFS configuration can omit these symbols,
+    # so explicitly retain directory support for the SD filesystem.
+    add_idf_sdkconfig_option("CONFIG_VFS_SUPPORT_IO", True)
+    add_idf_sdkconfig_option("CONFIG_VFS_SUPPORT_DIR", True)
 
     # TFT_eSPI uses ESP-IDF Kconfig symbols for its ESP-IDF configuration.
     # PlatformIO-style TFT_* defines do not configure TFT_config.h.

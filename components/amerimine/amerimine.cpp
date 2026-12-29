@@ -2,14 +2,14 @@
 
 #include "esphome/core/log.h"
 
+// Implemented by src/main.cpp at global namespace. The library is compiled
+// with AMERIMINE_ESPHOME so it does not provide Arduino setup()/loop() symbols.
+extern void amerimine_app_setup(bool manage_wifi);
+
 namespace esphome {
 namespace amerimine {
 
 static const char *const TAG = "amerimine";
-
-// Implemented by src/main.cpp, which is compiled with
-// AMERIMINE_ESPHOME so it does not provide Arduino setup()/loop() symbols.
-extern void amerimine_app_setup(bool manage_wifi);
 
 void AmeriMineComponent::setup() {
   ESP_LOGI(TAG, "Starting AmeriMine application");

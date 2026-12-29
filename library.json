@@ -22,5 +22,31 @@
   "build": {
     "srcDir": "src",
     "includeDir": "include"
-  }
+  },
+  "dependencies": [
+    {
+      "owner": "bblanchon",
+      "name": "ArduinoJson",
+      "version": "^6.21.5"
+    },
+    {
+      "owner": "arduino-libraries",
+      "name": "NTPClient",
+      "version": "^3.2.1"
+    },
+    {
+      "name": "OpenFontRender"
+    },
+    {
+      "name": "TFT_eSPI"
+    },
+    {
+      "name": "XPT2046_Touchscreen"
+    },
+    {
+      "owner": "ricmoo",
+      "name": "QRCode",
+      "version": "^0.0.1"
+    }
+  ]
 }

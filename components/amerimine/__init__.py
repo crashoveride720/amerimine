@@ -26,7 +26,7 @@ DEPENDENCIES = ["wifi"]
 AUTO_LOAD = ["sensor", "binary_sensor", "text_sensor"]
 
 amerimine_ns = cg.esphome_ns.namespace("amerimine")
-AmeriMineComponent = amerimine_ns.class_("AmeriMineComponent", cg.Component)
+AmeriMineComponent = amerimine_ns.class_("AmeriMineComponent", cg.PollingComponent)
 
 CONFIG_SCHEMA = cv.Schema(
     {
@@ -49,7 +49,7 @@ CONFIG_SCHEMA = cv.Schema(
         cv.Optional(CONF_MINING_ACTIVE): binary_sensor.binary_sensor_schema(),
         cv.Optional(CONF_ACTIVE_POOL): text_sensor.text_sensor_schema(icon="mdi:server-network"),
     }
-).extend(cv.COMPONENT_SCHEMA)
+).extend(cv.polling_component_schema("5s"))
 
 
 async def to_code(config):

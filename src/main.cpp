@@ -620,7 +620,12 @@ static void check_battery_safety() {
 /**
  * Arduino setup - runs once at boot
  */
-void amerimine_app_setup(bool manage_wifi) {
+void amerimine_app_setup(bool manage_wifi,
+                         const char *wallet,
+                         const char *pool_url,
+                         uint16_t pool_port,
+                         const char *pool_password,
+                         const char *worker_name) {
 #ifndef AMERIMINE_ESPHOME
     Serial.begin(115200);
 
@@ -678,8 +683,44 @@ void amerimine_app_setup(bool manage_wifi) {
     // NMMiner's 1000 KH/s must come from SHA optimization, not overclocking
     Serial.printf("[INIT] Running at %u MHz\n", getCpuFrequencyMhz());
 
-    // Initialize NVS configuration
+    // Initialize NVS configuration. ESPHome YAML values override only the
+    // fields explicitly supplied; all other settings remain persistent.
     nvs_config_init();
+    if (!manage_wifi) {
+        miner_config_t *embeddedConfig = nvs_config_get();
+        bool configChanged = false;
+
+        if (wallet != nullptr && wallet[0] != '\0') {
+            strncpy(embeddedConfig->wallet, wallet, sizeof(embeddedConfig->wallet) - 1);
+            embeddedConfig->wallet[sizeof(embeddedConfig->wallet) - 1] = '\0';
+            configChanged = true;
+        }
+        if (pool_url != nullptr && pool_url[0] != '\0') {
+            strncpy(embeddedConfig->poolUrl, pool_url, sizeof(embeddedConfig->poolUrl) - 1);
+            embeddedConfig->poolUrl[sizeof(embeddedConfig->poolUrl) - 1] = '\0';
+            configChanged = true;
+        }
+        if (pool_port > 0) {
+            embeddedConfig->poolPort = pool_port;
+            configChanged = true;
+        }
+        if (pool_password != nullptr) {
+            strncpy(embeddedConfig->poolPassword, pool_password,
+                    sizeof(embeddedConfig->poolPassword) - 1);
+            embeddedConfig->poolPassword[sizeof(embeddedConfig->poolPassword) - 1] = '\0';
+            configChanged = true;
+        }
+        if (worker_name != nullptr && worker_name[0] != '\0') {
+            strncpy(embeddedConfig->workerName, worker_name,
+                    sizeof(embeddedConfig->workerName) - 1);
+            embeddedConfig->workerName[sizeof(embeddedConfig->workerName) - 1] = '\0';
+            configChanged = true;
+        }
+
+        if (configChanged) {
+            nvs_config_save(embeddedConfig);
+        }
+    }
 
     // Phase 6: auto-generate the worker name as "amerimine-XXXX" from the
     // last two bytes of the WiFi MAC, but only if the user hasn't already

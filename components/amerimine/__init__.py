@@ -97,7 +97,7 @@ async def to_code(config):
         version=None,
         repository="https://github.com/takkaO/OpenFontRender.git#v1.2",
     )
-    cg.add_library("bodmer/TFT_eSPI", "^2.5.43")
+    cg.add_library("bodmer/TFT_eSPI", "2.5.43")
     cg.add_library(
         name="XPT2046_Touchscreen",
         version=None,

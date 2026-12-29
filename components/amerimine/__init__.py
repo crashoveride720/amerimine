@@ -1,6 +1,8 @@
 import esphome.codegen as cg
 import esphome.config_validation as cv
-from esphome.components.esp32 import add_idf_sdkconfig_option, add_src_cmake
+from esphome.components.esp32 import KEY_LIBC_NEWLIB, add_idf_sdkconfig_option, add_src_cmake, idf_version
+from esphome.components.esp32.const import KEY_ESP32
+from esphome.core import CORE
 from esphome.const import CONF_ID
 
 CONF_WALLET = "wallet"
@@ -54,6 +56,14 @@ async def to_code(config):
     # ESP-IDF 6 removed the legacy VSPI_HOST alias used by TFT_eSPI. On the
     # classic ESP32, VSPI maps to SPI2_HOST.
     cg.add_build_flag("-DVSPI_HOST=SPI2_HOST")
+
+    # Arduino-ESP32 3.x filesystem code calls POSIX directory functions such
+    # as rmdir(). ESP-IDF 6 defaults to Picolibc, which does not provide the
+    # complete Newlib directory API used by this Arduino VFS layer. Select
+    # Newlib for this target and keep ESPHome's stack-size bookkeeping in sync.
+    if idf_version() >= cv.Version(6, 0, 0):
+        add_idf_sdkconfig_option("CONFIG_LIBC_NEWLIB", True)
+        CORE.data[KEY_ESP32][KEY_LIBC_NEWLIB] = True
 
     # TFT_eSPI uses ESP-IDF Kconfig symbols for its ESP-IDF configuration.
     # PlatformIO-style TFT_* defines do not configure TFT_config.h.

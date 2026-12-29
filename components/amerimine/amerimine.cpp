@@ -14,7 +14,14 @@ static const char *const TAG = "amerimine";
 void AmeriMineComponent::setup() {
   ESP_LOGI(TAG, "Starting AmeriMine application");
   // ESPHome owns Wi-Fi, OTA, serial logging, and the global watchdog.
-  amerimine_app_setup(false);
+  // YAML credentials override their NVS counterparts only when supplied.
+  amerimine_app_setup(
+      false,
+      wallet_.empty() ? nullptr : wallet_.c_str(),
+      pool_.empty() ? nullptr : pool_.c_str(),
+      port_,
+      pool_password_.empty() ? nullptr : pool_password_.c_str(),
+      worker_.empty() ? nullptr : worker_.c_str());
 }
 
 float AmeriMineComponent::get_setup_priority() const {

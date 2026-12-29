@@ -22,6 +22,7 @@ jobs:
           cat > examples/esphome/secrets.yaml <<'EOF'
           wifi_ssid: "compile-only"
           wifi_password: "compile-only-password"
+          bitcoin_wallet: "compile-only-wallet"
           EOF
 
       - name: Compile CYD ESPHome firmware

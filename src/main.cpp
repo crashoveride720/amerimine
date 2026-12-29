@@ -16,7 +16,9 @@
 #include <esp_bt.h>            // Bluetooth controller disable (Phase 2 P2.1)
 #include <esp_system.h>        // esp_reset_reason for crash tracking (P3.6)
 #include <Preferences.h>
+#ifndef AMERIMINE_ESPHOME
 #include <OneButton.h>
+#endif
 #include <soc/soc_caps.h>  // For SOC_CPU_CORES_NUM
 
 // For CPU overclocking

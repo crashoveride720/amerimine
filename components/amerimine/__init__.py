@@ -151,8 +151,15 @@ endif()
     # the AmeriMine component through the proper target dependency.
     add_src_cmake(r"""
 idf_component_get_property(_amerimine_main_lib amerimine COMPONENT_LIB)
-if(_amerimine_main_lib AND TARGET idf::mbedtls)
-  target_link_libraries(${_amerimine_main_lib} PUBLIC idf::mbedtls)
+idf_component_get_property(_amerimine_mbedtls_dir mbedtls COMPONENT_DIR)
+if(_amerimine_main_lib AND _amerimine_mbedtls_dir)
+  target_include_directories(${_amerimine_main_lib} PRIVATE
+    "${_amerimine_mbedtls_dir}/mbedtls/tf-psa-crypto/include"
+    "${_amerimine_mbedtls_dir}/mbedtls/include"
+    "${_amerimine_mbedtls_dir}/port/include")
+  if(TARGET idf::mbedtls)
+    target_link_libraries(${_amerimine_main_lib} PUBLIC idf::mbedtls)
+  endif()
 endif()
 """)
 

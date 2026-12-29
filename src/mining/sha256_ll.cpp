@@ -11,7 +11,7 @@
 #include "sha256_ll.h"
 
 // ESP-IDF SHA peripheral headers
-#include <sha/sha_dma.h>
+#include <sha/sha_core.h>  // ESP-IDF 6 replacement for the removed sha_dma.h
 #include <hal/sha_hal.h>
 #include <hal/sha_ll.h>
 

@@ -777,7 +777,8 @@ void amerimine_app_setup(bool manage_wifi) {
     // Phase 5: arm OTA after WiFi is up. Per-device password (MAC-derived)
     // means a stolen password from one shipped unit doesn't grant flashing
     // rights to any other unit. mDNS hostname is "amerimine-XXXX.local".
-    if (WiFi.isConnected()) {
+    // Standalone firmware owns ArduinoOTA. ESPHome owns OTA in embedded mode.
+    if (manage_wifi && WiFi.isConnected()) {
         ameri_ota_setup();
     }
 

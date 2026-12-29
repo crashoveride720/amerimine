@@ -51,6 +51,9 @@ async def to_code(config):
     cg.add_build_flag("-O3")
     cg.add_build_flag("-funroll-loops")
     cg.add_build_flag("-DCORE_0_YIELD_COUNT=512")
+    # ESP-IDF 6 removed the legacy VSPI_HOST alias used by TFT_eSPI. On the
+    # classic ESP32, VSPI maps to SPI2_HOST.
+    cg.add_build_flag("-DVSPI_HOST=SPI2_HOST")
 
     # TFT_eSPI uses ESP-IDF Kconfig symbols for its ESP-IDF configuration.
     # PlatformIO-style TFT_* defines do not configure TFT_config.h.
@@ -142,6 +145,19 @@ if(_amerimine_tft_espi_lib)
     PROPERTY SOURCES "${_amerimine_tft_espi_sources}")
 endif()
 """)
+
+    # ricmoo/QRCode predates C23 and declares bool for C versions where it
+    # was not a keyword. ESP-IDF 6 defaults C sources to C23; compile this
+    # legacy C component as GNU C17 without changing its source.
+    add_src_cmake(r"""
+idf_component_get_property(_amerimine_qrcode_lib QRCode COMPONENT_LIB)
+if(_amerimine_qrcode_lib)
+  set_property(TARGET ${_amerimine_qrcode_lib} PROPERTY C_STANDARD 17)
+  set_property(TARGET ${_amerimine_qrcode_lib} PROPERTY C_STANDARD_REQUIRED ON)
+  set_property(TARGET ${_amerimine_qrcode_lib} PROPERTY C_EXTENSIONS ON)
+endif()
+""")
+
     cg.add_library(
         name="XPT2046_Touchscreen",
         version=None,

@@ -10,6 +10,7 @@ on:
       - esphome-integration
 
 jobs:
+  # Compile the integration branch after each source or dependency change.
   compile-cyd:
     runs-on: ubuntu-latest
     steps:

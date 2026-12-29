@@ -2,6 +2,12 @@ import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome.const import CONF_ID
 
+CONF_WALLET = "wallet"
+CONF_POOL = "pool"
+CONF_PORT = "port"
+CONF_POOL_PASSWORD = "pool_password"
+CONF_WORKER = "worker"
+
 DEPENDENCIES = ["wifi"]
 
 amerimine_ns = cg.esphome_ns.namespace("amerimine")
@@ -10,6 +16,11 @@ AmeriMineComponent = amerimine_ns.class_("AmeriMineComponent", cg.Component)
 CONFIG_SCHEMA = cv.Schema(
     {
         cv.GenerateID(): cv.declare_id(AmeriMineComponent),
+        cv.Optional(CONF_WALLET): cv.string,
+        cv.Optional(CONF_POOL): cv.string,
+        cv.Optional(CONF_PORT): cv.int_range(min=1, max=65535),
+        cv.Optional(CONF_POOL_PASSWORD): cv.string,
+        cv.Optional(CONF_WORKER): cv.string,
     }
 ).extend(cv.COMPONENT_SCHEMA)
 
@@ -17,6 +28,17 @@ CONFIG_SCHEMA = cv.Schema(
 async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
+
+    if CONF_WALLET in config:
+        cg.add(var.set_wallet(config[CONF_WALLET]))
+    if CONF_POOL in config:
+        cg.add(var.set_pool(config[CONF_POOL]))
+    if CONF_PORT in config:
+        cg.add(var.set_port(config[CONF_PORT]))
+    if CONF_POOL_PASSWORD in config:
+        cg.add(var.set_pool_password(config[CONF_POOL_PASSWORD]))
+    if CONF_WORKER in config:
+        cg.add(var.set_worker(config[CONF_WORKER]))
 
     # AmeriMine is compiled as an Arduino library so its existing source tree,
     # assembly SHA engine, and board headers remain shared with PlatformIO.

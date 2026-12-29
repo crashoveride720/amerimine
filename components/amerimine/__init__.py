@@ -85,8 +85,8 @@ async def to_code(config):
     # maintaining a second implementation for ESPHome.
     cg.add_library(
         name="AmeriMine",
-        version="esphome-integration",
-        repository="https://github.com/crashoveride720/amerimine.git",
+        version=None,
+        repository="https://github.com/crashoveride720/amerimine.git#esphome-integration",
     )
 
     # Existing firmware dependencies.
@@ -94,8 +94,8 @@ async def to_code(config):
     cg.add_library("arduino-libraries/NTPClient", "^3.2.1")
     cg.add_library(
         name="OpenFontRender",
-        version="v1.2",
-        repository="https://github.com/takkaO/OpenFontRender.git",
+        version=None,
+        repository="https://github.com/takkaO/OpenFontRender.git#v1.2",
     )
     cg.add_library("bodmer/TFT_eSPI", "^2.5.43")
     cg.add_library(

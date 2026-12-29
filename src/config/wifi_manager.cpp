@@ -1,3 +1,27 @@
+#ifdef AMERIMINE_ESPHOME
+// ESPHome owns Wi-Fi provisioning and reconnection. Keep the legacy API
+// available to shared monitor code without compiling WiFiManager or starting
+// a second network manager.
+#include "wifi_manager.h"
+#include <WiFi.h>
+#include <stdio.h>
+
+void wifi_manager_init() {}
+void wifi_manager_blocking() {}
+void wifi_manager_start() {}
+void wifi_manager_process() {}
+bool wifi_manager_is_connected() { return WiFi.isConnected(); }
+void wifi_manager_reset() {}
+
+const char *wifi_manager_get_ip() {
+    static char ipText[16];
+    const IPAddress ip = WiFi.localIP();
+    snprintf(ipText, sizeof(ipText), "%u.%u.%u.%u",
+             ip[0], ip[1], ip[2], ip[3]);
+    return ipText;
+}
+
+#else
 /*
  * AmeriMine - WiFi Manager Implementation
  * Captive portal for WiFi and pool configuration
@@ -640,3 +664,4 @@ void wifi_manager_reset() {
 const char* wifi_manager_get_ip() {
     return s_ipAddress;
 }
+#endif  // AMERIMINE_ESPHOME

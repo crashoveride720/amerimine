@@ -1,0 +1,31 @@
+esphome:
+  name: amerimine-cyd
+  friendly_name: AmeriMine CYD
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/crashoveride720/amerimine
+      ref: esphome-integration
+    components: [amerimine]
+
+# Use ESPHome's Wi-Fi and OTA services. AmeriMine does not start WiFiManager
+# or ArduinoOTA in embedded mode.
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+logger:
+  level: INFO
+
+api:
+
+ota:
+  - platform: esphome
+
+amerimine:

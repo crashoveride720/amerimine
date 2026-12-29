@@ -23,6 +23,7 @@ CONF_MINING_ACTIVE = "mining_active"
 CONF_ACTIVE_POOL = "active_pool"
 
 DEPENDENCIES = ["wifi"]
+AUTO_LOAD = ["sensor", "binary_sensor", "text_sensor"]
 
 amerimine_ns = cg.esphome_ns.namespace("amerimine")
 AmeriMineComponent = amerimine_ns.class_("AmeriMineComponent", cg.Component)

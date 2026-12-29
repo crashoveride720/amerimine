@@ -9,6 +9,7 @@
  */
 
 #include <Arduino.h>
+#include "app_lifecycle.h"
 #include <WiFi.h>
 #include <esp_task_wdt.h>
 #include <esp_pm.h>
@@ -270,7 +271,7 @@ void button_task(void *param) {
 
 // Forward declarations
 void setupPowerManagement();
-void setupTasks();
+void setupTasks(bool manage_wifi);
 void printBanner();
 void checkFactoryReset();
 uint32_t tryOverclock();
@@ -608,22 +609,24 @@ static void check_battery_safety() {
 /**
  * Arduino setup - runs once at boot
  */
-void setup() {
+void amerimine_app_setup(bool manage_wifi) {
+#ifndef AMERIMINE_ESPHOME
     Serial.begin(115200);
 
-    // Wait for USB CDC to be ready (with timeout for headless operation)
-    // On ESP32-S3, Serial only becomes true when USB host enumerates CDC
-    // Without timeout, device would block forever if no USB connected
+    // Wait for USB CDC to be ready (with timeout for headless operation).
+    // ESPHome owns serial initialization when this application is embedded.
     unsigned long serialWaitStart = millis();
     while (!Serial && (millis() - serialWaitStart < 5000)) {
         delay(10);
     }
     Serial.flush();
+#endif
     
     // Debug output
     Serial.println();
     Serial.println("[BOOT] Starting...");
 
+#ifndef AMERIMINE_ESPHOME
     // Disable Bluetooth at boot. AmeriMine does not use BT-classic or BLE
     // anywhere, so the BT controller is pure overhead: it co-shares the 2.4 GHz
     // radio with WiFi and holds ~30 KB of RAM. Calling btStop()+deinit before
@@ -642,18 +645,22 @@ void setup() {
         Serial.println("[INIT] BT controller already off");
     }
 
+#endif  // AMERIMINE_ESPHOME
+
     // Check for factory reset (hold BOOT button for 5 seconds)
+#ifndef AMERIMINE_ESPHOME
     checkFactoryReset();
+#endif
 
     printBanner();
 
-    // Configure watchdog with longer timeout for mining
-    // Mining loops will yield periodically via vTaskDelay(1)
+#ifndef AMERIMINE_ESPHOME
+    // Standalone firmware owns the global task watchdog and power policy.
+    // ESPHome retains ownership of both when AmeriMine is embedded.
     Serial.println("[INIT] Configuring watchdog timer (30s timeout)...");
-    esp_task_wdt_init(30, true);  // 30 second timeout, panic on trigger
-
-    // Disable power management (no CPU throttling/sleep)
+    esp_task_wdt_init(30, true);
     setupPowerManagement();
+#endif
 
     // NOTE: ESP32 overclocking via PLL manipulation causes boot loops
     // This ESP32-D0WD-V3 chip cannot exceed 240MHz
@@ -729,7 +736,7 @@ void setup() {
     // / setwallet / commit commands from the UART instead, so a host driver
     // (or a developer with a serial monitor) can provision the device
     // without ever poking the screen.
-    #if USE_DISPLAY && !defined(AMERIMINE_DEV_SERIAL_CFG)
+    #if USE_DISPLAY && !defined(AMERIMINE_DEV_SERIAL_CFG) && !defined(AMERIMINE_ESPHOME)
         if (!nvs_config_is_valid()) {
             Serial.println("[INIT] No valid config — entering on-device setup");
             on_device_setup_run(config);
@@ -739,7 +746,7 @@ void setup() {
                              config->poolPassword, config->workerName);
         }
     #endif
-    #if defined(AMERIMINE_DEV_SERIAL_CFG)
+    #if defined(AMERIMINE_DEV_SERIAL_CFG) && !defined(AMERIMINE_ESPHOME)
         if (!nvs_config_is_valid()) {
             Serial.println("[INIT] DEV MODE: skipping touch wizard.");
             Serial.println("[INIT] DEV MODE: waiting for setssid/setpass/setwallet/commit on UART...");
@@ -759,10 +766,13 @@ void setup() {
         Serial.println("[INIT] Button handlers registered (click/double/triple/long-press)");
     #endif
 
-    // Initialize WiFiManager and connect
-    wifi_manager_init();
-    Serial.println("[INIT] Starting WiFi...");
-    wifi_manager_start();
+    // Standalone mode owns provisioning and connection through WiFiManager.
+    // Embedded mode leaves Wi-Fi entirely to ESPHome.
+    if (manage_wifi) {
+        wifi_manager_init();
+        Serial.println("[INIT] Starting WiFi...");
+        wifi_manager_start();
+    }
 
     // Phase 5: arm OTA after WiFi is up. Per-device password (MAC-derived)
     // means a stolen password from one shipped unit doesn't grant flashing
@@ -803,7 +813,7 @@ void setup() {
     }
 
     // Start FreeRTOS tasks
-    setupTasks();
+    setupTasks(manage_wifi);
 
     // Print configuration summary
     Serial.println();
@@ -830,11 +840,12 @@ void setup() {
  * Arduino loop - runs continuously
  * Minimal work here - most work done in FreeRTOS tasks
  */
-void loop() {
-    // Button handling moved to dedicated FreeRTOS task for responsiveness during mining
-    // Yield to FreeRTOS tasks
-    vTaskDelay(pdMS_TO_TICKS(100));  // Main loop can sleep longer now
-}
+// The embedded ESPHome component does not call an Arduino loop. AmeriMine's
+// work is performed by its dedicated FreeRTOS tasks.
+#ifndef AMERIMINE_ESPHOME
+void setup() { amerimine_app_setup(true); }
+void loop() { vTaskDelay(pdMS_TO_TICKS(100)); }
+#endif
 
 /**
  * Disable ESP32 power management for consistent performance
@@ -859,7 +870,7 @@ void setupPowerManagement() {
  * Create FreeRTOS tasks for mining and pool communication
  * Miner tasks are only created if wallet is configured
  */
-void setupTasks() {
+void setupTasks(bool manage_wifi) {
     Serial.println("[INIT] Creating FreeRTOS tasks...");
 
     bool hasValidConfig = nvs_config_is_valid();
@@ -968,18 +979,21 @@ void setupTasks() {
             0               // Core 0 (Core 1 is the dedicated miner)
         );
 
-        // Phase 3 P3.2: WiFi reconnect with exponential backoff + warning
-        // screen after 5 fails in 5 min. Independent of the mining
-        // watchdog so a flaky router doesn't cascade into a mining reset.
-        xTaskCreatePinnedToCore(
-            wifi_reconnect_task,
-            "WifiWdt",
-            3072,
-            NULL,
-            3,              // slightly above mining watchdog
-            &wifiWdtTask,
-            0
-        );
+        // Standalone mode owns Wi-Fi reconnection. ESPHome mode does not.
+        if (manage_wifi) {
+            // Phase 3 P3.2: WiFi reconnect with exponential backoff + warning
+            // screen after 5 fails in 5 min. Independent of the mining
+            // watchdog so a flaky router doesn't cascade into a mining reset.
+            xTaskCreatePinnedToCore(
+                wifi_reconnect_task,
+                "WifiWdt",
+                3072,
+                NULL,
+                3,              // slightly above mining watchdog
+                &wifiWdtTask,
+                0
+            );
+        }
     } else {
         Serial.println("[INIT] Monitor task created (mining disabled - no wallet)");
         Serial.println("[INIT] Configure via captive portal or SD card config.json");

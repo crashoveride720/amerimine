@@ -11,7 +11,7 @@
 
 #include <Arduino.h>
 #include <string.h>
-#include <mbedtls/sha256.h>
+#include <psa/crypto.h>
 #include "sha256_hw.h"
 #include "sha256_ll.h"
 #include "sha256_types.h"
@@ -113,5 +113,22 @@ bool IRAM_ATTR sha256_hw_hash(sha256_hw_ctx_t *ctx, const uint8_t *dataIn, uint8
  * @param len Input: Length of data in bytes
  */
 void sha256(sha256_hash_t *result, const uint8_t *data, size_t len) {
-    mbedtls_sha256(data, len, result->bytes, 0);  // 0 = SHA-256 (not SHA-224)
+    // ESP-IDF 6 ships Mbed TLS 4, where the legacy mbedtls_sha256()
+    // interface is no longer public. PSA is the supported API. This helper
+    // is used for non-hot-path hashes; the mining loop remains on sha256_ll.
+    size_t hash_length = 0;
+    psa_status_t status = psa_crypto_init();
+    if (status == PSA_SUCCESS) {
+        status = psa_hash_compute(
+            PSA_ALG_SHA_256,
+            data,
+            len,
+            result->bytes,
+            sizeof(result->bytes),
+            &hash_length
+        );
+    }
+    if (status != PSA_SUCCESS || hash_length != sizeof(result->bytes)) {
+        memset(result->bytes, 0, sizeof(result->bytes));
+    }
 }

@@ -1,10 +1,7 @@
 #include "amerimine.h"
+#include "app_lifecycle.h"
 
 #include "esphome/core/log.h"
-
-// Implemented by src/main.cpp at global namespace. The library is compiled
-// with AMERIMINE_ESPHOME so it does not provide Arduino setup()/loop() symbols.
-extern void amerimine_app_setup(bool manage_wifi);
 
 namespace esphome {
 namespace amerimine {

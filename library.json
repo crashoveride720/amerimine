@@ -1,0 +1,26 @@
+{
+  "name": "AmeriMine",
+  "version": "3.0.0",
+  "description": "ESP32 Bitcoin solo miner with hardware SHA-256 acceleration",
+  "keywords": [
+    "bitcoin",
+    "miner",
+    "esp32",
+    "sha256",
+    "esphome"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/crashoveride720/amerimine.git"
+  },
+  "frameworks": [
+    "arduino"
+  ],
+  "platforms": [
+    "espressif32"
+  ],
+  "build": {
+    "srcDir": "src",
+    "includeDir": "include"
+  }
+}

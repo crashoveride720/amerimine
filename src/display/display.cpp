@@ -7,6 +7,7 @@
  */
 
 #include <Arduino.h>
+#include <esp_arduino_version.h>
 #include <math.h>
 #include <WiFi.h>                   // WiFi.macAddress() for the About screen serial
 #include <board_config.h>
@@ -151,7 +152,12 @@ bool display_is_portrait() {
 
 static void setBacklight(uint8_t percent) {
     uint32_t duty = (4095 * percent) / 100;
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+    // Arduino-ESP32 3.x binds LEDC to a pin rather than a channel.
+    ledcWrite(LCD_BL_PIN, duty);
+#else
     ledcWrite(LEDC_CHANNEL, duty);
+#endif
 }
 
 static String formatHashrate(double hashrate) {
@@ -2049,8 +2055,12 @@ void display_init(uint8_t rotation, uint8_t brightness) {
 
     // Initialize backlight PWM
     #ifdef LCD_BL_PIN
-        ledcSetup(LEDC_CHANNEL, LEDC_FREQ, LEDC_RESOLUTION);
-        ledcAttachPin(LCD_BL_PIN, LEDC_CHANNEL);
+        #if ESP_ARDUINO_VERSION_MAJOR >= 3
+            ledcAttach(LCD_BL_PIN, LEDC_FREQ, LEDC_RESOLUTION);
+        #else
+            ledcSetup(LEDC_CHANNEL, LEDC_FREQ, LEDC_RESOLUTION);
+            ledcAttachPin(LCD_BL_PIN, LEDC_CHANNEL);
+        #endif
     #endif
 
     s_brightness = brightness;

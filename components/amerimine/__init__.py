@@ -1,6 +1,6 @@
 import esphome.codegen as cg
 import esphome.config_validation as cv
-from esphome.components.esp32 import add_src_cmake
+from esphome.components.esp32 import add_idf_sdkconfig_option, add_src_cmake
 from esphome.const import CONF_ID
 
 CONF_WALLET = "wallet"
@@ -51,6 +51,28 @@ async def to_code(config):
     cg.add_build_flag("-O3")
     cg.add_build_flag("-funroll-loops")
     cg.add_build_flag("-DCORE_0_YIELD_COUNT=512")
+
+    # TFT_eSPI uses ESP-IDF Kconfig symbols for its ESP-IDF configuration.
+    # PlatformIO-style TFT_* defines do not configure TFT_config.h.
+    for option, value in (
+        ("CONFIG_TFT_ILI9341_2_DRIVER", True),
+        ("CONFIG_TFT_CS", 15),
+        ("CONFIG_TFT_DC", 2),
+        ("CONFIG_TFT_RST", 12),
+        ("CONFIG_ENABLE_BL", True),
+        ("CONFIG_TFT_BL", 21),
+        ("CONFIG_TFT_MOSI", 13),
+        ("CONFIG_TFT_SCLK", 14),
+        ("CONFIG_TFT_SPI_FREQUENCY", 55000000),
+        ("CONFIG_TFT_SPI_READ_FREQ", 20000000),
+        ("CONFIG_TFT_INVERSION_ON", True),
+        ("CONFIG_TFT_LOAD_GLCD", True),
+        ("CONFIG_TFT_LOAD_FONT2", True),
+        ("CONFIG_TFT_LOAD_FONT4", True),
+        ("CONFIG_TFT_LOAD_GFXFF", True),
+        ("CONFIG_TFT_SMOOTH_FONT", True),
+    ):
+        add_idf_sdkconfig_option(option, value)
 
     # CYD ILI9341 display configuration from the known-working PlatformIO env.
     for flag in (
@@ -136,5 +158,7 @@ endif()
         "SPI",
         "HTTPClient",
         "NetworkClientSecure",
+        "SPIFFS",
+        "WiFi",
     ):
         cg.add_library(library, None)

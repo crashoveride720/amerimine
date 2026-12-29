@@ -68,8 +68,6 @@ async def to_code(config):
 
     # Existing firmware dependencies.
     cg.add_library("ArduinoJson", "^6.21.5")
-    cg.add_library("WiFiManager", "https://github.com/tzapu/WiFiManager.git#v2.0.17")
-    cg.add_library("OneButton", "^2.5.0")
     cg.add_library("NTPClient", "^3.2.1")
     cg.add_library("OpenFontRender", "https://github.com/takkaO/OpenFontRender.git#v1.2")
     cg.add_library("TFT_eSPI", "^2.5.43")
@@ -86,12 +84,7 @@ async def to_code(config):
         "FS",
         "SD",
         "SPI",
-        "DNSServer",
-        "WebServer",
         "HTTPClient",
         "NetworkClientSecure",
-        "ArduinoOTA",
-        "ESPmDNS",
-        "Update",
     ):
         cg.add_library(library, None)

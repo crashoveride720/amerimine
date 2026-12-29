@@ -34,7 +34,6 @@ extern "C" {
 }
 #endif
 
-#endif  // CONFIG_IDF_TARGET_ESP32 && !AMERIMINE_ESPHOME
 #include <board_config.h>
 #include "mining/miner.h"
 #include "stratum/stratum_types.h"

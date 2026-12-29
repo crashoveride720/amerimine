@@ -56,7 +56,7 @@ TaskHandle_t buttonTask = NULL;
 volatile bool systemReady = false;
 
 // Button handling (OneButton)
-#if defined(BUTTON_PIN) && (USE_DISPLAY || USE_OLED_DISPLAY || USE_EINK_DISPLAY)
+#if defined(BUTTON_PIN) && (USE_DISPLAY || USE_OLED_DISPLAY || USE_EINK_DISPLAY) && !defined(AMERIMINE_ESPHOME)
 OneButton button(BUTTON_PIN, true, true);  // active low, enable pullup
 
 // Single click: wake screen if off, otherwise cycle screens
@@ -184,7 +184,7 @@ void onButtonLongPressStart() {
 }
 #endif
 
-#if defined(BUTTON_PIN) && (USE_DISPLAY || USE_OLED_DISPLAY || USE_EINK_DISPLAY)
+#if defined(BUTTON_PIN) && (USE_DISPLAY || USE_OLED_DISPLAY || USE_EINK_DISPLAY) && !defined(AMERIMINE_ESPHOME)
 /**
  * Dedicated button handling task (with display)
  * Runs at higher priority than mining to ensure responsive UI.
@@ -216,7 +216,7 @@ void button_task(void *param) {
     }
 }
 
-#elif defined(BUTTON_PIN)
+#elif defined(BUTTON_PIN) && !defined(AMERIMINE_ESPHOME)
 /**
  * Headless button handling task
  * Simple long-press detection for factory reset (no OneButton/display dependencies)
@@ -757,7 +757,7 @@ void amerimine_app_setup(bool manage_wifi) {
     #endif
 
     // Setup button handlers (OneButton)
-    #if defined(BUTTON_PIN) && (USE_DISPLAY || USE_OLED_DISPLAY || USE_EINK_DISPLAY)
+    #if defined(BUTTON_PIN) && (USE_DISPLAY || USE_OLED_DISPLAY || USE_EINK_DISPLAY) && !defined(AMERIMINE_ESPHOME)
         button.setClickMs(400);          // Time window for single click (ms)
         button.setPressMs(1500);         // Time for long press to start (1.5s)
         button.setDebounceMs(50);        // Debounce time (ms)
@@ -904,7 +904,7 @@ void setupTasks(bool manage_wifi) {
 
     // Button task (responsive UI during mining)
     // Needs 4KB+ stack for NVS writes (rotation save) and display updates
-    #if defined(BUTTON_PIN) && (USE_DISPLAY || USE_OLED_DISPLAY || USE_EINK_DISPLAY)
+    #if defined(BUTTON_PIN) && (USE_DISPLAY || USE_OLED_DISPLAY || USE_EINK_DISPLAY) && !defined(AMERIMINE_ESPHOME)
         xTaskCreatePinnedToCore(
             button_task,
             "Button",
@@ -914,7 +914,7 @@ void setupTasks(bool manage_wifi) {
             &buttonTask,
             0               // Core 0 with other UI tasks
         );
-    #elif defined(BUTTON_PIN)
+    #elif defined(BUTTON_PIN) && !defined(AMERIMINE_ESPHOME)
         // Headless button task for factory reset (Issue #15 fix)
         xTaskCreatePinnedToCore(
             button_task,

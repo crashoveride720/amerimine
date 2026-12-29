@@ -1,13 +1,26 @@
 import esphome.codegen as cg
 import esphome.config_validation as cv
+from esphome.components import binary_sensor, sensor, text_sensor
 from esphome.components.esp32 import add_idf_sdkconfig_option, add_src_cmake
-from esphome.const import CONF_ID
+from esphome.const import CONF_ID, DEVICE_CLASS_CONNECTIVITY, STATE_CLASS_MEASUREMENT
 
 CONF_WALLET = "wallet"
 CONF_POOL = "pool"
 CONF_PORT = "port"
 CONF_POOL_PASSWORD = "pool_password"
 CONF_WORKER = "worker"
+CONF_HASHRATE = "hashrate"
+CONF_HASHES = "hashes"
+CONF_SUBMITTED = "shares_submitted"
+CONF_ACCEPTED = "shares_accepted"
+CONF_REJECTED = "shares_rejected"
+CONF_BLOCKS = "blocks_found"
+CONF_BEST_DIFFICULTY = "best_difficulty"
+CONF_POOL_DIFFICULTY = "pool_difficulty"
+CONF_LATENCY = "average_latency"
+CONF_POOL_CONNECTED = "pool_connected"
+CONF_MINING_ACTIVE = "mining_active"
+CONF_ACTIVE_POOL = "active_pool"
 
 DEPENDENCIES = ["wifi"]
 
@@ -22,6 +35,18 @@ CONFIG_SCHEMA = cv.Schema(
         cv.Optional(CONF_PORT): cv.int_range(min=1, max=65535),
         cv.Optional(CONF_POOL_PASSWORD): cv.string,
         cv.Optional(CONF_WORKER): cv.string,
+        cv.Optional(CONF_HASHRATE): sensor.sensor_schema(unit_of_measurement="H/s", accuracy_decimals=2, icon="mdi:speedometer", state_class=STATE_CLASS_MEASUREMENT),
+        cv.Optional(CONF_HASHES): sensor.sensor_schema(unit_of_measurement="hashes", accuracy_decimals=0, icon="mdi:counter"),
+        cv.Optional(CONF_SUBMITTED): sensor.sensor_schema(unit_of_measurement="shares", accuracy_decimals=0, icon="mdi:upload"),
+        cv.Optional(CONF_ACCEPTED): sensor.sensor_schema(unit_of_measurement="shares", accuracy_decimals=0, icon="mdi:check-circle"),
+        cv.Optional(CONF_REJECTED): sensor.sensor_schema(unit_of_measurement="shares", accuracy_decimals=0, icon="mdi:close-circle"),
+        cv.Optional(CONF_BLOCKS): sensor.sensor_schema(unit_of_measurement="blocks", accuracy_decimals=0, icon="mdi:trophy"),
+        cv.Optional(CONF_BEST_DIFFICULTY): sensor.sensor_schema(accuracy_decimals=8, icon="mdi:target"),
+        cv.Optional(CONF_POOL_DIFFICULTY): sensor.sensor_schema(accuracy_decimals=8, icon="mdi:chart-line"),
+        cv.Optional(CONF_LATENCY): sensor.sensor_schema(unit_of_measurement="ms", accuracy_decimals=0, icon="mdi:timer-outline", state_class=STATE_CLASS_MEASUREMENT),
+        cv.Optional(CONF_POOL_CONNECTED): binary_sensor.binary_sensor_schema(device_class=DEVICE_CLASS_CONNECTIVITY),
+        cv.Optional(CONF_MINING_ACTIVE): binary_sensor.binary_sensor_schema(),
+        cv.Optional(CONF_ACTIVE_POOL): text_sensor.text_sensor_schema(icon="mdi:server-network"),
     }
 ).extend(cv.COMPONENT_SCHEMA)
 

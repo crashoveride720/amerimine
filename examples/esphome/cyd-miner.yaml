@@ -29,3 +29,8 @@ ota:
   - platform: esphome
 
 amerimine:
+  wallet: !secret bitcoin_wallet
+  pool: "public-pool.io"
+  port: 21496
+  pool_password: "x"
+  worker: "amerimine-esphome"

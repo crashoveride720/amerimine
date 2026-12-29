@@ -62,20 +62,26 @@ async def to_code(config):
     # compiles the existing src/ and include/ trees without copying or
     # maintaining a second implementation for ESPHome.
     cg.add_library(
-        "AmeriMine",
-        "https://github.com/crashoveride720/amerimine.git#esphome-integration",
+        name="AmeriMine",
+        version="esphome-integration",
+        repository="https://github.com/crashoveride720/amerimine.git",
     )
 
     # Existing firmware dependencies.
-    cg.add_library("ArduinoJson", "^6.21.5")
-    cg.add_library("NTPClient", "^3.2.1")
-    cg.add_library("OpenFontRender", "https://github.com/takkaO/OpenFontRender.git#v1.2")
-    cg.add_library("TFT_eSPI", "^2.5.43")
+    cg.add_library("bblanchon/ArduinoJson", "^6.21.5")
+    cg.add_library("arduino-libraries/NTPClient", "^3.2.1")
     cg.add_library(
-        "XPT2046_Touchscreen",
-        "https://github.com/PaulStoffregen/XPT2046_Touchscreen.git",
+        name="OpenFontRender",
+        version="v1.2",
+        repository="https://github.com/takkaO/OpenFontRender.git",
     )
-    cg.add_library("QRCode", "^0.0.1")
+    cg.add_library("bodmer/TFT_eSPI", "^2.5.43")
+    cg.add_library(
+        name="XPT2046_Touchscreen",
+        version=None,
+        repository="https://github.com/PaulStoffregen/XPT2046_Touchscreen.git",
+    )
+    cg.add_library("ricmoo/QRCode", "^0.0.1")
 
     # Arduino framework libraries disabled by ESPHome's selective compilation
     # are explicitly re-enabled where AmeriMine uses them.

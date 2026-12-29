@@ -146,6 +146,16 @@ if(_amerimine_tft_espi_lib)
 endif()
 """)
 
+    # The hardware SHA implementation uses mbedTLS for its non-hot-path
+    # arbitrary-length SHA-256 helper. Expose the IDF component headers to
+    # the AmeriMine component through the proper target dependency.
+    add_src_cmake(r"""
+idf_component_get_property(_amerimine_main_lib amerimine COMPONENT_LIB)
+if(_amerimine_main_lib AND TARGET idf::mbedtls)
+  target_link_libraries(${_amerimine_main_lib} PUBLIC idf::mbedtls)
+endif()
+""")
+
     # ricmoo/QRCode predates C23 and declares bool for C versions where it
     # was not a keyword. ESP-IDF 6 defaults C sources to C23; compile this
     # legacy C component as GNU C17 without changing its source.

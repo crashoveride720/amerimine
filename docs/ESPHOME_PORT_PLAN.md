@@ -46,7 +46,7 @@ docs/
   ESPHOME_PORT_PLAN.md
 ```
 
-The external component is loaded with ESPHome's `external_components` Git source and `components: [amerimine]`.
+The external component is loaded with ESPHome's `external_components` Git source and `components: [amerimine]`. A root `library.json` makes the existing `src/` and `include/` trees consumable as a PlatformIO library dependency, avoiding a duplicated copy of the miner source.
 
 ## Framework and build constraints
 
@@ -81,5 +81,6 @@ Text sensors: pool/worker status and firmware version. Never publish the wallet 
 - Do not change SHA-256 assembly, nonce handling, share validation or Stratum protocol behavior as part of the initial ESPHome integration.
 - Keep standalone PlatformIO builds working throughout.
 - Record baseline hashrate, free heap, temperature, share acceptance and long-run stability before and after each integration milestone.
-- Current status: no ESPHome compile or hardware run has been completed yet. Treat the external-library packaging and dependency declarations as unverified until the first Builder compile succeeds.
+- A GitHub Actions compile workflow now builds `examples/esphome/cyd-miner.yaml` with ESPHome 2026.12.0. Its first run is the initial validation of the library packaging and dependency declarations.
+- No successful ESPHome compile or hardware run has been confirmed yet.
 - A successful compile is not proof of a working miner; end-to-end pool share acceptance is required.

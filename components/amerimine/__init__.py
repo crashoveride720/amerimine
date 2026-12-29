@@ -1,6 +1,6 @@
 import esphome.codegen as cg
 import esphome.config_validation as cv
-from esphome.components.esp32 import KEY_LIBC_NEWLIB, add_idf_sdkconfig_option, add_src_cmake, idf_version
+from esphome.components.esp32 import add_idf_sdkconfig_option, add_src_cmake, idf_version
 from esphome.components.esp32.const import KEY_ESP32
 from esphome.core import CORE
 from esphome.const import CONF_ID
@@ -63,7 +63,7 @@ async def to_code(config):
     # Newlib for this target and keep ESPHome's stack-size bookkeeping in sync.
     if idf_version() >= cv.Version(6, 0, 0):
         add_idf_sdkconfig_option("CONFIG_LIBC_NEWLIB", True)
-        CORE.data[KEY_ESP32][KEY_LIBC_NEWLIB] = True
+        CORE.data[KEY_ESP32]["libc_newlib"] = True
 
     # TFT_eSPI uses ESP-IDF Kconfig symbols for its ESP-IDF configuration.
     # PlatformIO-style TFT_* defines do not configure TFT_config.h.

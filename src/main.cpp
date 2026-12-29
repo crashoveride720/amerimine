@@ -11,9 +11,11 @@
 #include <Arduino.h>
 #include "app_lifecycle.h"
 #include <WiFi.h>
+#ifndef AMERIMINE_ESPHOME
 #include <esp_task_wdt.h>
 #include <esp_pm.h>
 #include <esp_bt.h>            // Bluetooth controller disable (Phase 2 P2.1)
+#endif
 #include <esp_system.h>        // esp_reset_reason for crash tracking (P3.6)
 #include <Preferences.h>
 #ifndef AMERIMINE_ESPHOME
@@ -21,8 +23,9 @@
 #endif
 #include <soc/soc_caps.h>  // For SOC_CPU_CORES_NUM
 
-// For CPU overclocking
-#if defined(CONFIG_IDF_TARGET_ESP32)
+// Legacy PLL overclock helpers are standalone-only. ESPHome's ESP-IDF
+// version may not expose the private clock APIs used by the old PlatformIO build.
+#if defined(CONFIG_IDF_TARGET_ESP32) && !defined(AMERIMINE_ESPHOME)
 #include <soc/rtc.h>
 #include <soc/rtc_cntl_reg.h>
 #include <esp32/rom/rtc.h>
@@ -31,6 +34,7 @@ extern "C" {
 }
 #endif
 
+#endif  // CONFIG_IDF_TARGET_ESP32 && !AMERIMINE_ESPHOME
 #include <board_config.h>
 #include "mining/miner.h"
 #include "stratum/stratum_types.h"
@@ -272,12 +276,16 @@ void button_task(void *param) {
 #endif
 
 // Forward declarations
+#ifndef AMERIMINE_ESPHOME
 void setupPowerManagement();
+uint32_t tryOverclock();
+#endif
 void setupTasks(bool manage_wifi);
 void printBanner();
 void checkFactoryReset();
 uint32_t tryOverclock();
 
+#ifndef AMERIMINE_ESPHOME
 /**
  * Attempt CPU overclock using 320MHz PLL
  * ESP32 valid PLL configs:
@@ -335,6 +343,8 @@ uint32_t tryOverclock() {
     return getCpuFrequencyMhz();
 #endif
 }
+
+#endif  // AMERIMINE_ESPHOME
 
 /**
  * Check if boot button is held for factory reset
@@ -850,6 +860,7 @@ void setup() { amerimine_app_setup(true); }
 void loop() { vTaskDelay(pdMS_TO_TICKS(100)); }
 #endif
 
+#ifndef AMERIMINE_ESPHOME
 /**
  * Disable ESP32 power management for consistent performance
  * From BitsyMiner - critical for maintaining hashrate
@@ -868,6 +879,8 @@ void setupPowerManagement() {
         Serial.println("[INIT] Power management not enabled in config");
     #endif
 }
+
+#endif  // AMERIMINE_ESPHOME
 
 /**
  * Create FreeRTOS tasks for mining and pool communication

@@ -106,16 +106,16 @@ async def to_code(config):
 
     # TFT_eSPI includes its extension implementations from TFT_eSPI.cpp.
     # The ESPHome IDF library converter discovers every source under the
-    # library root, so it also compiles Extensions/*.cpp independently.
-    # Remove those duplicate translation units; TFT_eSPI.cpp remains the
-    # sole owner of these implementations.
+    # library root, including standalone font and extension implementation
+    # files that TFT_eSPI.cpp includes directly. Keep only TFT_eSPI.cpp in
+    # the component target to prevent duplicate and invalid translation units.
     add_src_cmake(r"""
 idf_component_get_property(_amerimine_tft_espi_lib TFT_eSPI COMPONENT_LIB)
 if(_amerimine_tft_espi_lib)
   get_target_property(_amerimine_tft_espi_sources
     ${_amerimine_tft_espi_lib} SOURCES)
   list(FILTER _amerimine_tft_espi_sources
-    EXCLUDE REGEX "/Extensions/[^/]+\\.cpp$")
+    INCLUDE REGEX "/TFT_eSPI\\.cpp$")
   set_property(TARGET ${_amerimine_tft_espi_lib}
     PROPERTY SOURCES "${_amerimine_tft_espi_sources}")
 endif()

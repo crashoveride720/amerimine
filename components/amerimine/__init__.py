@@ -66,6 +66,32 @@ async def to_code(config):
     if CONF_WORKER in config:
         cg.add(var.set_worker(config[CONF_WORKER]))
 
+    sensor_bindings = (
+        (CONF_HASHRATE, "set_hashrate_sensor"),
+        (CONF_HASHES, "set_hashes_sensor"),
+        (CONF_SUBMITTED, "set_submitted_sensor"),
+        (CONF_ACCEPTED, "set_accepted_sensor"),
+        (CONF_REJECTED, "set_rejected_sensor"),
+        (CONF_BLOCKS, "set_blocks_sensor"),
+        (CONF_BEST_DIFFICULTY, "set_best_difficulty_sensor"),
+        (CONF_POOL_DIFFICULTY, "set_pool_difficulty_sensor"),
+        (CONF_LATENCY, "set_latency_sensor"),
+    )
+    for key, setter in sensor_bindings:
+        if key in config:
+            entity = await sensor.new_sensor(config[key])
+            cg.add(getattr(var, setter)(entity))
+
+    if CONF_POOL_CONNECTED in config:
+        entity = await binary_sensor.new_binary_sensor(config[CONF_POOL_CONNECTED])
+        cg.add(var.set_pool_connected_sensor(entity))
+    if CONF_MINING_ACTIVE in config:
+        entity = await binary_sensor.new_binary_sensor(config[CONF_MINING_ACTIVE])
+        cg.add(var.set_mining_active_sensor(entity))
+    if CONF_ACTIVE_POOL in config:
+        entity = await text_sensor.new_text_sensor(config[CONF_ACTIVE_POOL])
+        cg.add(var.set_active_pool_sensor(entity))
+
     # AmeriMine is compiled as an Arduino library so its existing source tree,
     # assembly SHA engine, and board headers remain shared with PlatformIO.
     cg.add_build_flag("-DAMERIMINE_ESPHOME=1")

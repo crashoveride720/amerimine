@@ -27,6 +27,11 @@ wifi:
 logger:
   level: INFO
 
+sensor:
+  - platform: wifi_signal
+    name: "AmeriMine Wi-Fi Signal"
+    update_interval: 30s
+
 api:
 
 # Browser management page. Digest authentication avoids sending the password

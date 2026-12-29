@@ -1,0 +1,32 @@
+name: ESPHome CYD compile
+
+on:
+  push:
+    branches:
+      - esphome-integration
+  pull_request:
+    branches:
+      - main
+      - esphome-integration
+
+jobs:
+  compile-cyd:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Create compile-only Wi-Fi secrets
+        run: |
+          cat > examples/esphome/secrets.yaml <<'EOF'
+          wifi_ssid: "compile-only"
+          wifi_password: "compile-only-password"
+          EOF
+
+      - name: Compile CYD ESPHome firmware
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/config" \
+            -w /config \
+            esphome/esphome:2026.12.0 \
+            compile examples/esphome/cyd-miner.yaml

@@ -11,7 +11,7 @@
 namespace esphome {
 namespace amerimine {
 
-class AmeriMineComponent final : public Component {
+class AmeriMineComponent final : public PollingComponent {
  public:
   void setup() override;
   void update() override;

@@ -21,11 +21,11 @@ This is an integration track, not a rewrite of the mining engine.
 
 ESPHome must own the firmware lifecycle. Do not compile the existing Arduino `setup()` / `loop()` as a second application beside ESPHome.
 
-Refactor the current boot sequence into explicit AmeriMine subsystem lifecycle functions, then have the ESPHome component call those functions from its own `setup()` and `loop()` hooks. Keep the mining and Stratum worker tasks as FreeRTOS tasks, with their current core affinity and priority policy retained where supported.
+Refactor the current boot sequence into an explicit AmeriMine application lifecycle function. The ESPHome component calls that function from its `setup()` hook; the mining, Stratum and monitor workers remain dedicated FreeRTOS tasks. The standalone Arduino `setup()` / `loop()` wrappers remain available for PlatformIO.
 
 The ESPHome component must not start WiFiManager or independently configure Wi-Fi. ESPHome owns Wi-Fi credentials, connection and reconnection. AmeriMine's Stratum client should wait for ESPHome-managed network availability and reconnect to the configured pool.
 
-Avoid two watchdog owners. Define and document a single watchdog policy compatible with ESPHome's scheduler and the miner's yield behavior before enabling the mining tasks.
+ESPHome mode does not reinitialize the global ESP-IDF task watchdog or acquire a separate power-management lock. AmeriMine's mining-stall monitor task remains enabled; this is an application-level progress watchdog, not a replacement for ESPHome's task watchdog. Validate watchdog behavior under sustained mining before declaring the policy complete.
 
 ## Proposed component layout
 
@@ -58,9 +58,9 @@ The external component is loaded with ESPHome's `external_components` Git source
 
 ## First implementation milestones
 
-1. **Lifecycle extraction:** isolate the existing boot sequence from Arduino `setup()` / `loop()` without behavior changes in the PlatformIO build.
-2. **ESPHome component skeleton:** validate YAML schema, register the C++ component, and add an example configuration targeting CYD.
-3. **Network ownership:** remove WiFiManager from the ESPHome path; use ESPHome Wi-Fi state and keep Stratum reconnection independent.
+1. **Lifecycle extraction — implemented, build validation pending:** `amerimine_app_setup(manage_wifi)` now contains the shared boot sequence. The standalone Arduino wrappers call it with `true`; ESPHome calls it with `false`. PlatformIO behavior is intended to remain unchanged.
+2. **ESPHome component skeleton — implemented, build validation pending:** added the Python external component, C++ adapter, and CYD example YAML. The component currently registers a lifecycle adapter only; Home Assistant sensors and controls are not implemented yet.
+3. **Network ownership — first pass implemented:** ESPHome mode bypasses WiFiManager, the standalone Wi-Fi reconnect task, ArduinoOTA startup, the on-device Wi-Fi setup wizard, and standalone button/factory-reset handling. The legacy Wi-Fi API has ESPHome-mode stubs so shared monitor code reads the ESPHome-managed Arduino Wi-Fi state.
 4. **Mining control and telemetry:** expose mining enable/disable and read-only metrics from existing stats structures. Avoid expensive polling or heap allocations in the mining loop.
 5. **Display compatibility:** preserve the original on-device display as an optional feature, with its SPI/TFT configuration isolated from ESPHome display components.
 6. **Build and runtime validation:** compile in ESPHome Builder, flash test hardware, verify Wi-Fi, Stratum subscription, accepted/rejected share handling, watchdog stability, display responsiveness and sustained hashrate against the PlatformIO baseline.
@@ -81,4 +81,5 @@ Text sensors: pool/worker status and firmware version. Never publish the wallet 
 - Do not change SHA-256 assembly, nonce handling, share validation or Stratum protocol behavior as part of the initial ESPHome integration.
 - Keep standalone PlatformIO builds working throughout.
 - Record baseline hashrate, free heap, temperature, share acceptance and long-run stability before and after each integration milestone.
+- Current status: no ESPHome compile or hardware run has been completed yet. Treat the external-library packaging and dependency declarations as unverified until the first Builder compile succeeds.
 - A successful compile is not proof of a working miner; end-to-end pool share acceptance is required.

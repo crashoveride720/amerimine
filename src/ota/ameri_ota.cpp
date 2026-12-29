@@ -1,3 +1,9 @@
+#ifdef AMERIMINE_ESPHOME
+// ESPHome owns OTA in embedded builds. Keep the application API linkable
+// without compiling or starting a second ArduinoOTA service.
+#include "ameri_ota.h"
+void ameri_ota_setup() {}
+#else
 // AmeriMine — over-the-air firmware update (implementation).
 //
 // Built on top of ArduinoOTA. The runtime password is derived from the
@@ -73,3 +79,5 @@ void ameri_ota_setup() {
     Serial.printf( "[OTA]            --upload-port %s.local \\\n", s_otaHostname);
     Serial.println("[OTA]            --upload-flags '--auth=ota<mac-hex>'");
 }
+
+#endif  // AMERIMINE_ESPHOME

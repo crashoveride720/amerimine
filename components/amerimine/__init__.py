@@ -152,9 +152,9 @@ endif()
     add_src_cmake(r"""
 idf_component_get_property(_amerimine_qrcode_lib QRCode COMPONENT_LIB)
 if(_amerimine_qrcode_lib)
-  set_property(TARGET ${_amerimine_qrcode_lib} PROPERTY C_STANDARD 17)
-  set_property(TARGET ${_amerimine_qrcode_lib} PROPERTY C_STANDARD_REQUIRED ON)
-  set_property(TARGET ${_amerimine_qrcode_lib} PROPERTY C_EXTENSIONS ON)
+  # ESP-IDF adds its default C23 flag globally; this target-level option
+  # must appear after it because this legacy source is not C23-compatible.
+  target_compile_options(${_amerimine_qrcode_lib} PRIVATE -std=gnu17)
 endif()
 """)
 
